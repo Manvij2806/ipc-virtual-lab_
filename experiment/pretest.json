@@ -1,0 +1,90 @@
+{
+  "version": 2.0,
+  "questions": [
+    {
+      "question": "What is a process in an Operating System?",
+      "answers": {
+        "a": "A passive file stored permanently on a hard disk",
+        "b": "A program in execution with its own address space and resources",
+        "c": "A hardware register inside the CPU arithmetic logic unit",
+        "d": "A compiler directive used during code generation"
+      },
+      "explanations": {
+        "a": "A program on disk is passive; once loaded into memory and scheduled for execution, it becomes a process.",
+        "b": "Correct! A process is an active program in execution with its own code, data, stack, heap, and PCB.",
+        "c": "Hardware registers are temporary CPU storage locations, not processes.",
+        "d": "Compiler directives guide translation at compile time rather than representing runtime execution."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Why do operating systems isolate the address spaces of separate processes by default?",
+      "answers": {
+        "a": "To slow down all user applications intentionally",
+        "b": "To ensure memory protection and prevent one process from corrupting another",
+        "c": "To eliminate the need for CPU scheduling",
+        "d": "To allow every process to overwrite kernel instructions directly"
+      },
+      "explanations": {
+        "a": "Protection exists for security and reliability, not to slow down applications.",
+        "b": "Correct! Address space isolation protects processes and the OS kernel from accidental or malicious interference.",
+        "c": "CPU scheduling is still needed regardless of memory isolation.",
+        "d": "Processes are strictly prevented from directly overwriting kernel memory."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Which data structure operates strictly on the First-In, First-Out (FIFO) principle?",
+      "answers": {
+        "a": "Stack",
+        "b": "Queue",
+        "c": "Binary Search Tree",
+        "d": "Hash Table"
+      },
+      "explanations": {
+        "a": "A stack operates on LIFO (Last-In, First-Out).",
+        "b": "Correct! In a queue, the first element inserted is always the first element removed (FIFO).",
+        "c": "A binary search tree organizes elements by key ordering, not arrival order.",
+        "d": "A hash table stores key-value pairs by hash index, not FIFO order."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Which of the following is a valid reason for cooperating processes to use Inter-process Communication (IPC)?",
+      "answers": {
+        "a": "Information sharing, modularity, and computation speedup",
+        "b": "Removing the operating system kernel entirely",
+        "c": "Increasing hard disk fragmentation",
+        "d": "Disabling multi-core execution"
+      },
+      "explanations": {
+        "a": "Correct! IPC enables data sharing, modular software design, convenience, and parallel speedup.",
+        "b": "IPC relies on operating system mechanisms rather than removing the kernel.",
+        "c": "Disk fragmentation is unrelated to IPC.",
+        "d": "Cooperating processes actually take advantage of multi-core execution."
+      },
+      "correctAnswer": "a",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "In which process state is a process waiting for an external event such as data arrival or buffer availability?",
+      "answers": {
+        "a": "Running",
+        "b": "Ready",
+        "c": "Blocked (Waiting)",
+        "d": "Terminated"
+      },
+      "explanations": {
+        "a": "A running process is actively executing on a CPU core.",
+        "b": "A ready process has all needed resources except the CPU itself.",
+        "c": "Correct! A blocked process cannot proceed until the awaited event or resource becomes available.",
+        "d": "A terminated process has finished execution and cannot wait for new data."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    }
+  ]
+}

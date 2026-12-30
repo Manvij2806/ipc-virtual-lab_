@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 245" width="820" height="245" role="img" aria-label="Pipe IPC Diagram">
+  <rect width="820" height="245" rx="10" fill="#f8fbfe" stroke="#cfe2ee" stroke-width="1.5"/>
+  <text x="410" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0d4a6b">Unidirectional Pipe (FIFO Byte/Item Stream) Model</text>
+
+  <!-- Writer -->
+  <rect x="35" y="68" width="160" height="105" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="35" y="68" width="160" height="32" rx="6" fill="#16a34a"/>
+  <text x="115" y="89" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Writer Process</text>
+  <text x="115" y="128" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#14532d">write(fd[1], data)</text>
+  <text x="115" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">Write End (fd[1])</text>
+
+  <!-- Pipe Cylinder -->
+  <rect x="275" y="75" width="270" height="90" rx="45" fill="#e6f6ec" stroke="#16a34a" stroke-width="2.5"/>
+  <rect x="305" y="96" width="44" height="48" rx="4" fill="#16a34a"/>
+  <text x="327" y="124" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#ffffff">D1</text>
+  <rect x="355" y="96" width="44" height="48" rx="4" fill="#16a34a"/>
+  <text x="377" y="124" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#ffffff">D2</text>
+  <rect x="405" y="96" width="44" height="48" rx="4" fill="#86efac" stroke="#16a34a"/>
+  <text x="427" y="124" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#14532d">D3</text>
+  <rect x="455" y="96" width="44" height="48" rx="4" fill="#ffffff" stroke="#86efac" stroke-dasharray="4,3"/>
+  <text x="477" y="124" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Empty</text>
+  <text x="410" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14532d">Bounded FIFO Pipe Buffer</text>
+
+  <!-- Reader -->
+  <rect x="625" y="68" width="160" height="105" rx="8" fill="#ffffff" stroke="#0d5f8a" stroke-width="2"/>
+  <rect x="625" y="68" width="160" height="32" rx="6" fill="#0d5f8a"/>
+  <text x="705" y="89" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Reader Process</text>
+  <text x="705" y="128" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#0d4a6b">read(fd[0], buf)</text>
+  <text x="705" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">Read End (fd[0])</text>
+
+  <defs>
+    <marker id="arrowPipe" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <line x1="198" y1="120" x2="267" y2="120" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowPipe)"/>
+  <line x1="548" y1="120" x2="617" y2="120" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowPipe)"/>
+
+  <rect x="195" y="198" width="430" height="28" rx="6" fill="#e8eef4"/>
+  <text x="410" y="216" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">Strictly First-In First-Out (FIFO) stream; data is consumed once read from fd[0]</text>
+</svg>

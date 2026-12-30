@@ -1,0 +1,90 @@
+{
+  "version": 2.0,
+  "questions": [
+    {
+      "question": "Which IPC mechanism typically offers the fastest data transfer after initialization because it avoids copying data through the kernel on every operation?",
+      "answers": {
+        "a": "Shared Memory",
+        "b": "Anonymous Pipes",
+        "c": "Message Queues",
+        "d": "Network Sockets"
+      },
+      "explanations": {
+        "a": "Correct! After the kernel maps the shared memory segment, processes read and write directly in user memory.",
+        "b": "Pipes copy data from user space into a kernel buffer and back out to the reader.",
+        "c": "Message queues require kernel-mediated copy operations on each send and receive.",
+        "d": "Sockets incur protocol stack and kernel buffer copying overhead."
+      },
+      "correctAnswer": "a",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "What happens in a Blocking message queue when a sender tries to send a message while the queue is completely full?",
+      "answers": {
+        "a": "The oldest message is silently deleted",
+        "b": "The sender process is blocked until a receiver frees space in the queue",
+        "c": "The operating system crashes with a kernel panic",
+        "d": "The queue automatically expands to infinite capacity"
+      },
+      "explanations": {
+        "a": "Standard blocking message queues do not silently discard unread messages.",
+        "b": "Correct! In blocking mode, the sender enters the Blocked state and resumes when space becomes available.",
+        "c": "A full IPC queue is a normal condition handled safely by the kernel.",
+        "d": "Message queues have bounded capacity to protect system memory."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "How does a classic POSIX anonymous pipe handle the direction and ordering of data?",
+      "answers": {
+        "a": "Bidirectional and LIFO",
+        "b": "Unidirectional and FIFO",
+        "c": "Bidirectional and random access",
+        "d": "Unidirectional and priority-based"
+      },
+      "explanations": {
+        "a": "Anonymous pipes are unidirectional and FIFO, not bidirectional or LIFO.",
+        "b": "Correct! Data written to the write end (fd[1]) is read in strict FIFO order from the read end (fd[0]).",
+        "c": "Pipes do not support random index access or native bidirectional traffic on one pipe.",
+        "d": "Pipes do not reorder bytes by priority."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "What causes a race condition in shared memory communication?",
+      "answers": {
+        "a": "Using a buffer capacity greater than 4 slots",
+        "b": "Selecting non-blocking mode in a message queue",
+        "c": "Multiple processes reading and modifying shared data concurrently without synchronization",
+        "d": "Resetting the simulation trace log"
+      },
+      "explanations": {
+        "a": "Buffer capacity alone does not cause race conditions.",
+        "b": "Non-blocking mode changes waiting behavior, not mutual exclusion on shared memory.",
+        "c": "Correct! Without mutual exclusion, overlapping read-modify-write sequences cause lost or corrupted updates.",
+        "d": "Clearing a log has no effect on concurrent data access."
+      },
+      "correctAnswer": "c",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "What is the behavior of a Non-blocking read operation on an empty pipe or message queue?",
+      "answers": {
+        "a": "The reader sleeps permanently until the system reboots",
+        "b": "The operation returns immediately with a status indicating no data is available",
+        "c": "The reader allocates a duplicate pipe automatically",
+        "d": "The kernel terminates the reader process with an error"
+      },
+      "explanations": {
+        "a": "That describes an unawakened blocking read, not a non-blocking read.",
+        "b": "Correct! Non-blocking calls return immediately (e.g., EAGAIN / EWOULDBLOCK) without blocking the process.",
+        "c": "No duplicate pipe is created.",
+        "d": "Empty reads in non-blocking mode simply return a status notification rather than terminating the process."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    }
+  ]
+}

@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inter-Process Communication (IPC) Mechanisms Simulator — Virtual Labs</title>
+  <style>
+    /* Exact colours, fonts, and button styles from assets/css/vlabs.css */
+    :root {
+      --vlab-blue: #2b7bbf;
+      --vlab-heading-blue: #2f7fc9;
+      --vlab-pill-blue: #2b8ac6;
+      --vlab-pill-blue-hover: #1f74a8;
+      --vlab-orange: #ff6a00;
+      --vlab-bg: #ffffff;
+      --vlab-border: #e2e6eb;
+      --vlab-rule: #e9edf1;
+      --vlab-text: #212529;
+      --vlab-muted: #5b6676;
+      --vlab-table-head-bg: #f4f7fb;
+      --vlab-table-head-text: #1e293b;
+      --vlab-table-even: #fafbfd;
+      --vlab-code-bg: #f4f6f9;
+      --vlab-info-bg: #f5f9fe;
+      --vlab-warn-bg: #fff8ec;
+      --vlab-btn-sec-border: #bfc9d6;
+      --vlab-btn-sec-hover: #f2f5f9;
+      --vlab-ok-bg: #e8f8ee;
+      --vlab-ok-border: #68c28a;
+      --vlab-ok-text: #13572e;
+      --vlab-err-bg: #fef2f2;
+      --vlab-err-border: #f29b9b;
+      --vlab-err-text: #8b1e1e;
+      --vlab-font: "Raleway", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --vlab-mono: Consolas, "Cascadia Code", "Courier New", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--vlab-font);
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "lnum" 1, "tnum" 1;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--vlab-text);
+      background-color: var(--vlab-bg);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--vlab-orange);
+      outline-offset: 2px;
+    }
+
+    .sim-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+    }
+
+    body.embedded .sim-wrap {
+      max-width: 100%;
+      padding: 10px 4px 16px;
+    }
+
+    .sim-title {
+      text-align: center;
+      color: var(--vlab-heading-blue);
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1.3;
+      margin: 0 0 18px 0;
+      padding: 6px 0 10px;
+      border-bottom: 1px solid var(--vlab-rule);
+    }
+
+    body.embedded .sim-title {
+      display: none;
+    }
+
+    .sim-section {
+      border: 1px solid var(--vlab-border);
+      border-radius: 4px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      background: var(--vlab-bg);
+    }
+
+    .sim-heading {
+      margin: 0 0 12px 0;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--vlab-heading-blue);
+    }
+
+    .sim-note {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      color: var(--vlab-muted);
+    }
+
+    /* Buttons (exact vlab-btn style) */
+    .vlab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--vlab-pill-blue);
+      background: var(--vlab-pill-blue);
+      color: #ffffff;
+      font-family: var(--vlab-font);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .vlab-btn:hover:not(:disabled) {
+      background: var(--vlab-pill-blue-hover);
+      border-color: var(--vlab-pill-blue-hover);
+    }
+
+    .vlab-btn.secondary {
+      background: #ffffff;
+      color: var(--vlab-text);
+      border-color: var(--vlab-btn-sec-border);
+    }
+
+    .vlab-btn.secondary:hover:not(:disabled) {
+      background: var(--vlab-btn-sec-hover);
+      border-color: var(--vlab-btn-sec-border);
+    }
+
+    .vlab-btn.is-active {
+      background: var(--vlab-pill-blue);
+      color: #ffffff;
+      border-color: var(--vlab-pill-blue);
+    }
+
+    .vlab-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Part 1: Settings */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .method-card {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--vlab-border);
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--vlab-text);
+      font-family: var(--vlab-font);
+      cursor: pointer;
+    }
+
+    .method-card:hover {
+      background: var(--vlab-info-bg);
+    }
+
+    .method-card.is-selected {
+      background: var(--vlab-info-bg);
+      border-color: var(--vlab-heading-blue);
+      border-left: 4px solid var(--vlab-orange);
+    }
+
+    .method-card strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--vlab-heading-blue);
+      margin-bottom: 4px;
+    }
+
+    .method-card span {
+      display: block;
+      font-size: 14px;
+      color: var(--vlab-muted);
+      line-height: 1.4;
+    }
+
+    .settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px 28px;
+      padding-top: 12px;
+      border-top: 1px solid var(--vlab-rule);
+    }
+
+    .setting-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .setting-label {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--vlab-text);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--vlab-text);
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    /* Message callout */
+    .vlab-callout {
+      background: var(--vlab-info-bg);
+      border-left: 4px solid var(--vlab-heading-blue);
+      padding: 12px 16px;
+      margin: 14px 0 0 0;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--vlab-text);
+    }
+
+    .vlab-callout.warning {
+      background: var(--vlab-warn-bg);
+      border-left-color: var(--vlab-orange);
+    }
+
+    .vlab-callout.success {
+      background: var(--vlab-ok-bg);
+      border-left-color: var(--vlab-ok-border);
+      color: var(--vlab-ok-text);
+    }
+
+    .vlab-callout.error {
+      background: var(--vlab-err-bg);
+      border-left-color: var(--vlab-err-border);
+      color: var(--vlab-err-text);
+    }
+
+    /* Part 2: Processes */
+    .proc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .proc-count {
+      font-size: 14px;
+      color: var(--vlab-muted);
+      font-weight: 600;
+    }
+
+    .proc-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .proc-card {
+      border: 1px solid var(--vlab-border);
+      border-radius: 4px;
+      padding: 12px 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .proc-card.state-waiting {
+      background: var(--vlab-warn-bg);
+      border-color: var(--vlab-orange);
+    }
+
+    .proc-card.state-running {
+      background: var(--vlab-info-bg);
+      border-color: var(--vlab-heading-blue);
+    }
+
+    .proc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proc-name {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--vlab-table-head-text);
+    }
+
+    .proc-role {
+      font-size: 14px;
+      color: var(--vlab-muted);
+    }
+
+    .proc-detail {
+      font-family: var(--vlab-mono);
+      font-size: 13px;
+      color: var(--vlab-muted);
+      background: var(--vlab-code-bg);
+      border: 1px solid var(--vlab-border);
+      border-radius: 3px;
+      padding: 4px 8px;
+    }
+
+    .state-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--vlab-border);
+      background: var(--vlab-code-bg);
+      color: var(--vlab-text);
+    }
+
+    .state-badge.ready {
+      background: var(--vlab-ok-bg);
+      border-color: var(--vlab-ok-border);
+      color: var(--vlab-ok-text);
+    }
+
+    .state-badge.running {
+      background: var(--vlab-info-bg);
+      border-color: var(--vlab-heading-blue);
+      color: var(--vlab-blue);
+    }
+
+    .state-badge.waiting {
+      background: var(--vlab-warn-bg);
+      border-color: var(--vlab-orange);
+      color: var(--vlab-text);
+    }
+
+    .empty-msg {
+      margin: 0;
+      padding: 12px;
+      color: var(--vlab-muted);
+      background: var(--vlab-table-even);
+      border: 1px solid var(--vlab-border);
+      border-radius: 4px;
+      font-size: 15px;
+    }
+
+    /* Part 3: Inside view */
+    .shm-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--vlab-border);
+      border-radius: 4px;
+      padding: 14px;
+      text-align: center;
+      background: var(--vlab-table-even);
+    }
+
+    .stat-box.is-match {
+      background: var(--vlab-ok-bg);
+      border-color: var(--vlab-ok-border);
+    }
+
+    .stat-box.is-mismatch {
+      background: var(--vlab-err-bg);
+      border-color: var(--vlab-err-border);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 14px;
+      color: var(--vlab-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      display: block;
+      font-family: var(--vlab-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--vlab-table-head-text);
+    }
+
+    .stat-value.small-val {
+      font-family: var(--vlab-font);
+      font-size: 18px;
+      padding-top: 6px;
+    }
+
+    .slots-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--vlab-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .slots-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .slot-box {
+      min-width: 96px;
+      padding: 10px 12px;
+      border: 1px solid var(--vlab-border);
+      border-radius: 4px;
+      background: var(--vlab-table-even);
+      text-align: center;
+    }
+
+    .slot-box.is-filled {
+      background: var(--vlab-info-bg);
+      border-color: var(--vlab-heading-blue);
+    }
+
+    .pipe-slot {
+      min-width: 54px;
+      padding: 10px 8px;
+    }
+
+    .slot-index {
+      display: block;
+      font-size: 12px;
+      color: var(--vlab-muted);
+      margin-bottom: 2px;
+    }
+
+    .slot-text {
+      display: block;
+      font-family: var(--vlab-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--vlab-table-head-text);
+    }
+
+    .slot-box:not(.is-filled) .slot-text {
+      color: var(--vlab-muted);
+      font-weight: 400;
+    }
+
+    .steps-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .step-chip {
+      padding: 3px 9px;
+      font-size: 13px;
+      border: 1px solid var(--vlab-border);
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--vlab-muted);
+    }
+
+    .step-chip.is-current {
+      border-color: var(--vlab-orange);
+      background: var(--vlab-warn-bg);
+      color: var(--vlab-text);
+      font-weight: 600;
+    }
+
+    .step-chip.is-done {
+      border-color: var(--vlab-ok-border);
+      background: var(--vlab-ok-bg);
+      color: var(--vlab-ok-text);
+    }
+
+    /* Part 4: History table (exact vlabs.css table style) */
+    .vlab-table-wrap {
+      overflow-x: auto;
+    }
+
+    .vlab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--vlab-font);
+      font-size: 15px;
+    }
+
+    .vlab-table th,
+    .vlab-table td {
+      border: 1px solid var(--vlab-border);
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .vlab-table th {
+      background: var(--vlab-table-head-bg);
+      font-weight: 600;
+      color: var(--vlab-table-head-text);
+    }
+
+    .vlab-table tr:nth-child(even) td {
+      background: var(--vlab-table-even);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .sim-wrap {
+        padding: 12px 10px 22px;
+      }
+
+      .method-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sim-section {
+        padding: 14px 12px;
+      }
+
+      .vlab-btn {
+        font-size: 15px;
+        padding: 8px 12px;
+      }
+
+      .sim-title {
+        font-size: 22px;
+      }
+
+      .sim-heading {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sim-wrap" id="simRoot">
+    <h1 class="sim-title">Inter-Process Communication (IPC) Mechanisms</h1>
+
+    <!-- 1. Choose a method -->
+    <section class="sim-section" aria-labelledby="s1Title">
+      <h2 class="sim-heading" id="s1Title">1. Choose a method</h2>
+
+      <div class="method-grid" role="group" aria-label="IPC method">
+        <button type="button" class="method-card is-selected" data-method="shared_memory" aria-pressed="true">
+          <strong>Shared Memory</strong>
+          <span>Processes read and write the same number directly in shared memory.</span>
+        </button>
+        <button type="button" class="method-card" data-method="message_queue" aria-pressed="false">
+          <strong>Message Queue</strong>
+          <span>Processes send and receive whole messages in order (first in, first out).</span>
+        </button>
+        <button type="button" class="method-card" data-method="pipe" aria-pressed="false">
+          <strong>Pipe</strong>
+          <span>Writers send 3 characters at a time into a pipe; readers take up to 3 in order.</span>
+        </button>
+      </div>
+
+      <div class="settings-row">
+        <div class="setting-group" role="group" aria-label="Mode">
+          <span class="setting-label">Mode:</span>
+          <button type="button" class="vlab-btn secondary is-active" data-mode="blocking" aria-pressed="true">Wait (blocking)</button>
+          <button type="button" class="vlab-btn secondary" data-mode="non_blocking" aria-pressed="false">Show error (non-blocking)</button>
+        </div>
+
+        <div class="setting-group" id="bufferSizeGroup" role="group" aria-label="Buffer size" hidden>
+          <span class="setting-label">Buffer size:</span>
+          <button type="button" class="vlab-btn secondary" data-size="2" aria-pressed="false">2</button>
+          <button type="button" class="vlab-btn secondary is-active" data-size="4" aria-pressed="true">4</button>
+          <button type="button" class="vlab-btn secondary" data-size="6" aria-pressed="false">6</button>
+          <span class="sim-note" id="sizeNote" style="margin:0;"></span>
+        </div>
+
+        <div class="setting-group" id="lockGroup">
+          <label class="check-label" for="useLock">
+            <input type="checkbox" id="useLock">
+            Use a lock (mutex)
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Run the processes -->
+    <section class="sim-section" aria-labelledby="s2Title">
+      <h2 class="sim-heading" id="s2Title">2. Run the processes</h2>
+
+      <div class="proc-toolbar">
+        <div class="btn-row">
+          <button type="button" class="vlab-btn" id="btnAddWriter">Add writer</button>
+          <button type="button" class="vlab-btn secondary" id="btnAddReader">Add reader</button>
+          <span class="proc-count" id="procCount">0 / 4 processes</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="vlab-btn" id="btnExample">Show example: next step</button>
+          <button type="button" class="vlab-btn secondary" id="btnReset">Start again</button>
+        </div>
+      </div>
+
+      <div class="proc-list" id="procList"></div>
+
+      <div class="vlab-callout" id="statusMessage" role="status" aria-live="polite">
+        Add a writer or reader, or click "Show example: next step" to begin.
+      </div>
+    </section>
+
+    <!-- 3. See what is inside -->
+    <section class="sim-section" aria-labelledby="s3Title">
+      <h2 class="sim-heading" id="s3Title">3. See what is inside</h2>
+
+      <!-- Shared Memory View -->
+      <div id="viewSharedMemory">
+        <div class="shm-stats">
+          <div class="stat-box" id="actualBox">
+            <span class="stat-label">Actual shared number</span>
+            <span class="stat-value" id="shmActual">0</span>
+          </div>
+          <div class="stat-box" id="expectedBox">
+            <span class="stat-label">Expected value</span>
+            <span class="stat-value" id="shmExpected">0</span>
+          </div>
+          <div class="stat-box" id="lockStatusBox" hidden>
+            <span class="stat-label">Lock (mutex)</span>
+            <span class="stat-value small-val" id="shmLockText">Free</span>
+          </div>
+        </div>
+        <p class="sim-note" id="shmHint">Each writer adds 1 in three steps: read the number, add 1, and save it back.</p>
+      </div>
+
+      <!-- Message Queue View -->
+      <div id="viewMessageQueue" hidden>
+        <div class="slots-meta">
+          <span id="mqCountText">0 / 4 messages used</span>
+          <span>First in, first out (left is out first)</span>
+        </div>
+        <div class="slots-row" id="mqSlots"></div>
+      </div>
+
+      <!-- Pipe View -->
+      <div id="viewPipe" hidden>
+        <div class="slots-meta">
+          <span id="pipeCountText">0 / 8 characters used</span>
+          <span>Writers add 3 chars at a time; readers take up to 3 (left is out first)</span>
+        </div>
+        <div class="slots-row" id="pipeSlots"></div>
+      </div>
+    </section>
+
+    <!-- 4. History table -->
+    <section class="sim-section" aria-labelledby="s4Title">
+      <h2 class="sim-heading" id="s4Title">4. History</h2>
+      <div class="vlab-table-wrap">
+        <table class="vlab-table">
+          <thead>
+            <tr>
+              <th>Process</th>
+              <th>What happened</th>
+              <th>State</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr>
+              <td colspan="3" style="color: var(--vlab-muted);">No steps yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MAX_PROCS = 4;
+      var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+      var state = {
+        method: "shared_memory", // "shared_memory" | "message_queue" | "pipe"
+        mode: "blocking",        // "blocking" | "non_blocking"
+        bufferSize: 4,           // 2 | 4 | 6 (pipe capacity = bufferSize * 2)
+        useLock: false,
+        processes: [],
+        writerSeq: 0,
+        readerSeq: 0,
+        // Shared memory
+        sharedValue: 0,
+        expectedValue: 0,
+        lockOwner: null,
+        // Message queue
+        queue: [],
+        nextMsgNum: 1,
+        // Pipe
+        pipe: [],
+        nextCharIdx: 0,
+        // Example runner
+        exampleSteps: null,
+        exampleIndex: 0,
+        exampleFinished: false,
+        // History
+        history: [],
+        // Status banner
+        message: "Add a writer or reader, or click \"Show example: next step\" to begin.",
+        messageType: "info" // "info" | "warning" | "success" | "error"
+      };
+
+      var els = {
+        methodCards: Array.prototype.slice.call(document.querySelectorAll("[data-method]")),
+        modeBtns: Array.prototype.slice.call(document.querySelectorAll("[data-mode]")),
+        sizeBtns: Array.prototype.slice.call(document.querySelectorAll("[data-size]")),
+        bufferSizeGroup: document.getElementById("bufferSizeGroup"),
+        sizeNote: document.getElementById("sizeNote"),
+        lockGroup: document.getElementById("lockGroup"),
+        useLock: document.getElementById("useLock"),
+        btnAddWriter: document.getElementById("btnAddWriter"),
+        btnAddReader: document.getElementById("btnAddReader"),
+        btnExample: document.getElementById("btnExample"),
+        btnReset: document.getElementById("btnReset"),
+        procCount: document.getElementById("procCount"),
+        procList: document.getElementById("procList"),
+        statusMessage: document.getElementById("statusMessage"),
+        viewSharedMemory: document.getElementById("viewSharedMemory"),
+        viewMessageQueue: document.getElementById("viewMessageQueue"),
+        viewPipe: document.getElementById("viewPipe"),
+        shmActual: document.getElementById("shmActual"),
+        shmExpected: document.getElementById("shmExpected"),
+        actualBox: document.getElementById("actualBox"),
+        expectedBox: document.getElementById("expectedBox"),
+        lockStatusBox: document.getElementById("lockStatusBox"),
+        shmLockText: document.getElementById("shmLockText"),
+        shmHint: document.getElementById("shmHint"),
+        mqCountText: document.getElementById("mqCountText"),
+        mqSlots: document.getElementById("mqSlots"),
+        pipeCountText: document.getElementById("pipeCountText"),
+        pipeSlots: document.getElementById("pipeSlots"),
+        historyBody: document.getElementById("historyBody")
+      };
+
+      var lastHeight = 0;
+      function notifyParentHeight() {
+        if (window.parent && window.parent !== window) {
+          var root = document.getElementById("simRoot");
+          if (!root) return;
+          var h = Math.ceil(root.getBoundingClientRect().height);
+          if (h > 0 && Math.abs(h - lastHeight) > 2) {
+            lastHeight = h;
+            window.parent.postMessage({ type: "ipc-sim-height", height: h }, "*");
+          }
+        }
+      }
+
+      function getPipeCapacity() {
+        return state.bufferSize * 2;
+      }
+
+      function setMessage(text, type) {
+        state.message = text;
+        state.messageType = type || "info";
+      }
+
+      function addHistory(processName, what, procState) {
+        state.history.push({
+          process: processName,
+          what: what,
+          state: procState
+        });
+      }
+
+      function findProc(id) {
+        for (var i = 0; i < state.processes.length; i += 1) {
+          if (state.processes[i].id === id) return state.processes[i];
+        }
+        return null;
+      }
+
+      function nextThreeChars() {
+        var out = "";
+        for (var i = 0; i < 3; i += 1) {
+          out += LETTERS[state.nextCharIdx % LETTERS.length];
+          state.nextCharIdx += 1;
+        }
+        return out;
+      }
+
+      function resetSimulation(keepExampleMsg) {
+        state.processes = [];
+        state.writerSeq = 0;
+        state.readerSeq = 0;
+        state.sharedValue = 0;
+        state.expectedValue = 0;
+        state.lockOwner = null;
+        state.queue = [];
+        state.nextMsgNum = 1;
+        state.pipe = [];
+        state.nextCharIdx = 0;
+        state.exampleSteps = null;
+        state.exampleIndex = 0;
+        state.exampleFinished = false;
+        state.history = [];
+        if (!keepExampleMsg) {
+          setMessage("Add a writer or reader, or click \"Show example: next step\" to begin.", "info");
+        }
+        render();
+      }
+
+      function addProcess(role) {
+        if (state.processes.length >= MAX_PROCS) {
+          setMessage("Maximum of 4 processes reached.", "warning");
+          render();
+          return null;
+        }
+        var name;
+        var id;
+        if (role === "writer") {
+          state.writerSeq += 1;
+          id = "W" + state.writerSeq;
+          name = "Writer " + state.writerSeq;
+        } else {
+          state.readerSeq += 1;
+          id = "R" + state.readerSeq;
+          name = "Reader " + state.readerSeq;
+        }
+        var proc = {
+          id: id,
+          name: name,
+          role: role,
+          state: "Ready",
+          waitingFor: null,
+          // Shared memory writer state: 0 = Read, 1 = Add 1, 2 = Save
+          step: 0,
+          temp: null
+        };
+        state.processes.push(proc);
+        addHistory(proc.name, "Added as a " + role + ".", "Ready");
+        setMessage(proc.name + " added and is Ready.", "info");
+        render();
+        return proc;
+      }
+
+      function wakeWaiter(waitingFor, checkReady) {
+        for (var i = 0; i < state.processes.length; i += 1) {
+          var p = state.processes[i];
+          if (p.state === "Waiting" && p.waitingFor === waitingFor) {
+            if (!checkReady || checkReady(p)) {
+              p.state = "Ready";
+              p.waitingFor = null;
+              var reason = waitingFor === "lock"
+                ? "Lock is now free."
+                : waitingFor === "space"
+                  ? "Space is now available."
+                  : "Data is now available.";
+              addHistory(p.name, reason + " Back to Ready.", "Ready");
+              return p;
+            }
+          }
+        }
+        return null;
+      }
+
+      /* -------------------- Process Actions -------------------- */
+      function runSharedMemoryWriter(proc) {
+        if (proc.step === 0) {
+          // Step 1: Read
+          if (state.useLock && state.lockOwner !== null && state.lockOwner !== proc.id) {
+            var holder = findProc(state.lockOwner);
+            var holderName = holder ? holder.name : state.lockOwner;
+            if (state.mode === "blocking") {
+              proc.state = "Waiting";
+              proc.waitingFor = "lock";
+              var wMsg = proc.name + " wants to read, but the lock is held by " + holderName + ". " + proc.name + " is Waiting.";
+              addHistory(proc.name, "Lock busy (held by " + holderName + "). Waits.", "Waiting");
+              setMessage(wMsg, "warning");
+            } else {
+              proc.state = "Ready";
+              var eMsg = "Error: " + proc.name + " cannot start because the lock is held by " + holderName + ".";
+              addHistory(proc.name, "Error: lock busy (held by " + holderName + ").", "Ready");
+              setMessage(eMsg, "error");
+            }
+            return;
+          }
+
+          if (state.useLock) {
+            state.lockOwner = proc.id;
+          }
+          proc.temp = state.sharedValue;
+          proc.step = 1;
+          proc.state = "Running";
+          var lockNote = state.useLock ? " Took the lock and read " : " Read ";
+          addHistory(proc.name, "Step 1 (Read):" + lockNote + proc.temp + ".", "Running");
+          setMessage(proc.name + " read " + proc.temp + " into its own copy. Next step: Add 1.", "info");
+          return;
+        }
+
+        if (proc.step === 1) {
+          // Step 2: Add 1
+          var before = proc.temp;
+          proc.temp = proc.temp + 1;
+          proc.step = 2;
+          proc.state = "Running";
+          addHistory(proc.name, "Step 2 (Add 1): " + before + " + 1 = " + proc.temp + ".", "Running");
+          setMessage(proc.name + " added 1 to its copy (now " + proc.temp + "). Next step: Save.", "info");
+          return;
+        }
+
+        // Step 3: Save
+        var saved = proc.temp;
+        state.sharedValue = saved;
+        state.expectedValue += 1;
+        proc.temp = null;
+        proc.step = 0;
+        proc.state = "Running";
+
+        var releasedLock = false;
+        if (state.useLock && state.lockOwner === proc.id) {
+          state.lockOwner = null;
+          releasedLock = true;
+        }
+
+        var saveNote = "Step 3 (Save): saved " + saved + " to shared memory" + (releasedLock ? " and released the lock." : ".");
+        addHistory(proc.name, saveNote, proc.state);
+
+        var woke = releasedLock ? wakeWaiter("lock") : null;
+
+        if (state.sharedValue < state.expectedValue) {
+          setMessage(
+            proc.name + " saved " + saved + ". Actual is " + state.sharedValue + " but expected is " + state.expectedValue + " — an update was lost (race condition)!",
+            "error"
+          );
+        } else if (woke) {
+          setMessage(
+            proc.name + " saved " + saved + " and released the lock. " + woke.name + " is now Ready.",
+            "success"
+          );
+        } else {
+          setMessage(
+            proc.name + " saved " + saved + ". Actual and expected are both " + state.sharedValue + ".",
+            "success"
+          );
+        }
+      }
+
+      function runSharedMemoryReader(proc) {
+        if (state.useLock && state.lockOwner !== null && state.lockOwner !== proc.id) {
+          var holder = findProc(state.lockOwner);
+          var holderName = holder ? holder.name : state.lockOwner;
+          if (state.mode === "blocking") {
+            proc.state = "Waiting";
+            proc.waitingFor = "lock";
+            addHistory(proc.name, "Lock busy (held by " + holderName + "). Waits.", "Waiting");
+            setMessage(proc.name + " is Waiting because " + holderName + " holds the lock.", "warning");
+          } else {
+            proc.state = "Ready";
+            addHistory(proc.name, "Error: lock busy (held by " + holderName + ").", "Ready");
+            setMessage("Error: " + proc.name + " cannot read because " + holderName + " holds the lock.", "error");
+          }
+          return;
+        }
+        proc.state = "Running";
+        addHistory(proc.name, "Read shared number: " + state.sharedValue + ".", proc.state);
+        setMessage(proc.name + " read shared number " + state.sharedValue + ".", "success");
+      }
+
+      function runQueueWriter(proc) {
+        if (state.queue.length >= state.bufferSize) {
+          if (state.mode === "blocking") {
+            proc.state = "Waiting";
+            proc.waitingFor = "space";
+            addHistory(proc.name, "Queue is full. Waits for space.", "Waiting");
+            setMessage("Queue is full (" + state.queue.length + "/" + state.bufferSize + "). " + proc.name + " is Waiting for space.", "warning");
+          } else {
+            proc.state = "Ready";
+            addHistory(proc.name, "Error: queue is full. Message not sent.", "Ready");
+            setMessage("Error: queue is full (" + state.queue.length + "/" + state.bufferSize + "). " + proc.name + " could not send.", "error");
+          }
+          return;
+        }
+
+        var msg = "Msg " + state.nextMsgNum;
+        state.nextMsgNum += 1;
+        state.queue.push(msg);
+        proc.state = "Running";
+        addHistory(proc.name, "Sent \"" + msg + "\" (" + state.queue.length + "/" + state.bufferSize + " used).", proc.state);
+        var woke = wakeWaiter("data");
+        if (woke) {
+          setMessage(proc.name + " sent \"" + msg + "\". " + woke.name + " is now Ready to receive.", "success");
+        } else {
+          setMessage(proc.name + " sent \"" + msg + "\" into the queue.", "success");
+        }
+      }
+
+      function runQueueReader(proc) {
+        if (state.queue.length === 0) {
+          if (state.mode === "blocking") {
+            proc.state = "Waiting";
+            proc.waitingFor = "data";
+            addHistory(proc.name, "Queue is empty. Waits for a message.", "Waiting");
+            setMessage("Queue is empty. " + proc.name + " is Waiting for a message.", "warning");
+          } else {
+            proc.state = "Ready";
+            addHistory(proc.name, "Error: queue is empty. Nothing to receive.", "Ready");
+            setMessage("Error: queue is empty. " + proc.name + " has nothing to receive.", "error");
+          }
+          return;
+        }
+
+        var msg = state.queue.shift();
+        proc.state = "Running";
+        addHistory(proc.name, "Received \"" + msg + "\" (" + state.queue.length + "/" + state.bufferSize + " used).", proc.state);
+        var woke = wakeWaiter("space");
+        if (woke) {
+          setMessage(proc.name + " received \"" + msg + "\". Space opened up, so " + woke.name + " is now Ready.", "success");
+        } else {
+          setMessage(proc.name + " received \"" + msg + "\" from the front of the queue.", "success");
+        }
+      }
+
+      function runPipeWriter(proc) {
+        var cap = getPipeCapacity();
+        var free = cap - state.pipe.length;
+        if (free < 3) {
+          if (state.mode === "blocking") {
+            proc.state = "Waiting";
+            proc.waitingFor = "space";
+            addHistory(proc.name, "Not enough space for 3 chars (" + free + " free). Waits.", "Waiting");
+            setMessage("Not enough space for 3 characters (only " + free + " free). " + proc.name + " is Waiting.", "warning");
+          } else {
+            proc.state = "Ready";
+            addHistory(proc.name, "Error: not enough space for 3 chars (" + free + " free). Nothing written.", "Ready");
+            setMessage("Error: pipe needs 3 free boxes but only " + free + " left. Nothing was written.", "error");
+          }
+          return;
+        }
+
+        var chunk = nextThreeChars();
+        for (var i = 0; i < chunk.length; i += 1) {
+          state.pipe.push(chunk[i]);
+        }
+        proc.state = "Running";
+        addHistory(proc.name, "Sent \"" + chunk + "\" (" + state.pipe.length + "/" + cap + " chars used).", proc.state);
+        var woke = wakeWaiter("data");
+        if (woke) {
+          setMessage(proc.name + " sent \"" + chunk + "\" into the pipe. " + woke.name + " is now Ready to read.", "success");
+        } else {
+          setMessage(proc.name + " sent \"" + chunk + "\" into the pipe.", "success");
+        }
+      }
+
+      function runPipeReader(proc) {
+        var cap = getPipeCapacity();
+        if (state.pipe.length === 0) {
+          if (state.mode === "blocking") {
+            proc.state = "Waiting";
+            proc.waitingFor = "data";
+            addHistory(proc.name, "Pipe is empty. Waits for data.", "Waiting");
+            setMessage("Pipe is empty. " + proc.name + " is Waiting for data.", "warning");
+          } else {
+            proc.state = "Ready";
+            addHistory(proc.name, "Error: pipe is empty. Nothing to read.", "Ready");
+            setMessage("Error: pipe is empty. " + proc.name + " has nothing to read.", "error");
+          }
+          return;
+        }
+
+        var take = Math.min(3, state.pipe.length);
+        var taken = "";
+        for (var i = 0; i < take; i += 1) {
+          taken += state.pipe.shift();
+        }
+        proc.state = "Running";
+        addHistory(proc.name, "Read \"" + taken + "\" (" + state.pipe.length + "/" + cap + " chars used).", proc.state);
+        var woke = wakeWaiter("space", function () {
+          return (cap - state.pipe.length) >= 3;
+        });
+        if (woke) {
+          setMessage(proc.name + " read \"" + taken + "\". Enough space is free now, so " + woke.name + " is Ready.", "success");
+        } else {
+          setMessage(proc.name + " read \"" + taken + "\" from the pipe.", "success");
+        }
+      }
+
+      function triggerAction(procId) {
+        var proc = findProc(procId);
+        if (!proc || proc.state === "Waiting") return;
+        for (var i = 0; i < state.processes.length; i += 1) {
+          if (state.processes[i].id !== proc.id && state.processes[i].state === "Running") {
+            state.processes[i].state = "Ready";
+          }
+        }
+        if (state.method === "shared_memory") {
+          if (proc.role === "writer") runSharedMemoryWriter(proc);
+          else runSharedMemoryReader(proc);
+        } else if (state.method === "message_queue") {
+          if (proc.role === "writer") runQueueWriter(proc);
+          else runQueueReader(proc);
+        } else {
+          if (proc.role === "writer") runPipeWriter(proc);
+          else runPipeReader(proc);
+        }
+        render();
+      }
+
+      /* -------------------- Built-in Examples -------------------- */
+      function buildExamplePlan() {
+        var steps = [];
+        if (state.method === "shared_memory" && !state.useLock) {
+          // Two writers take turns at every step -> one update lost
+          return [
+            function () { triggerAction("W1"); }, // Read 0
+            function () { triggerAction("W2"); }, // Read 0
+            function () { triggerAction("W1"); }, // Add 1 -> 1
+            function () { triggerAction("W2"); }, // Add 1 -> 1
+            function () { triggerAction("W1"); }, // Save 1
+            function () { triggerAction("W2"); }  // Save 1 (expected 2!)
+          ];
+        }
+        if (state.method === "shared_memory" && state.useLock) {
+          // Second writer waits (blocking) or gets error (non-blocking), then succeeds
+          return [
+            function () { triggerAction("W1"); }, // Lock + Read 0
+            function () { triggerAction("W2"); }, // Waiting (or error)
+            function () { triggerAction("W1"); }, // Add 1 -> 1
+            function () { triggerAction("W1"); }, // Save 1 + unlock (wakes W2)
+            function () { triggerAction("W2"); }, // Lock + Read 1
+            function () { triggerAction("W2"); }, // Add 1 -> 2
+            function () { triggerAction("W2"); }  // Save 2 + unlock (expected 2!)
+          ];
+        }
+        if (state.method === "message_queue") {
+          // Fill the queue, try one more send, receive once, then send again
+          for (var i = 0; i < state.bufferSize; i += 1) {
+            steps.push(function () { triggerAction("W1"); });
+          }
+          steps.push(function () { triggerAction("W1"); }); // Try one more send while full
+          steps.push(function () { triggerAction("R1"); }); // Receive once (wakes W1 if waiting)
+          steps.push(function () { triggerAction("W1"); }); // Send again
+          return steps;
+        }
+        // Pipe: two sends, then two receives
+        return [
+          function () { triggerAction("W1"); },
+          function () { triggerAction("W1"); },
+          function () { triggerAction("R1"); },
+          function () { triggerAction("R1"); }
+        ];
+      }
+
+      function runExampleNextStep() {
+        if (state.exampleFinished) return;
+
+        if (!state.exampleSteps) {
+          resetSimulation(true);
+          if (state.method === "shared_memory") {
+            addProcess("writer");
+            addProcess("writer");
+          } else {
+            addProcess("writer");
+            addProcess("reader");
+          }
+          state.exampleSteps = buildExamplePlan();
+          state.exampleIndex = 0;
+        }
+
+        var fn = state.exampleSteps[state.exampleIndex];
+        state.exampleIndex += 1;
+        fn();
+
+        if (state.exampleIndex >= state.exampleSteps.length) {
+          state.exampleFinished = true;
+          state.message += " (Example finished. Click \"Start again\" to try again.)";
+          render();
+        }
+      }
+
+      /* -------------------- Rendering -------------------- */
+      function getActionButtonLabel(proc) {
+        if (proc.state === "Waiting") {
+          return proc.waitingFor === "lock"
+            ? "Waiting for lock"
+            : proc.waitingFor === "space"
+              ? "Waiting for space"
+              : "Waiting for data";
+        }
+        if (state.method === "shared_memory") {
+          if (proc.role === "reader") return "Read value";
+          if (proc.step === 0) return "Step 1: Read";
+          if (proc.step === 1) return "Step 2: Add 1";
+          return "Step 3: Save";
+        }
+        if (state.method === "message_queue") {
+          return proc.role === "writer" ? "Send message" : "Receive message";
+        }
+        return proc.role === "writer" ? "Send 3 chars" : "Read up to 3";
+      }
+
+      function render() {
+        // Method cards
+        els.methodCards.forEach(function (card) {
+          var active = card.getAttribute("data-method") === state.method;
+          card.classList.toggle("is-selected", active);
+          card.setAttribute("aria-pressed", String(active));
+        });
+
+        // Mode buttons
+        els.modeBtns.forEach(function (btn) {
+          var active = btn.getAttribute("data-mode") === state.mode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+
+        // Buffer size controls (queue & pipe only)
+        var showSize = state.method !== "shared_memory";
+        els.bufferSizeGroup.hidden = !showSize;
+        els.sizeBtns.forEach(function (btn) {
+          var active = Number(btn.getAttribute("data-size")) === state.bufferSize;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+        if (state.method === "pipe") {
+          els.sizeNote.textContent = "(" + getPipeCapacity() + " character boxes)";
+        } else if (state.method === "message_queue") {
+          els.sizeNote.textContent = "(" + state.bufferSize + " message boxes)";
+        }
+
+        // Lock checkbox (shared memory only)
+        els.lockGroup.hidden = state.method !== "shared_memory";
+        els.useLock.checked = state.useLock;
+
+        // Add buttons & example button
+        var fullProcs = state.processes.length >= MAX_PROCS;
+        els.btnAddWriter.disabled = fullProcs;
+        els.btnAddReader.disabled = fullProcs;
+        els.procCount.textContent = state.processes.length + " / " + MAX_PROCS + " processes";
+        els.btnExample.disabled = state.exampleFinished;
+        els.btnExample.textContent = state.exampleFinished
+          ? "Example finished"
+          : "Show example: next step";
+
+        // Status banner
+        els.statusMessage.textContent = state.message;
+        els.statusMessage.className = "vlab-callout";
+        if (state.messageType === "warning") els.statusMessage.classList.add("warning");
+        else if (state.messageType === "success") els.statusMessage.classList.add("success");
+        else if (state.messageType === "error") els.statusMessage.classList.add("error");
+
+        // Process list
+        els.procList.textContent = "";
+        if (state.processes.length === 0) {
+          var empty = document.createElement("p");
+          empty.className = "empty-msg";
+          empty.textContent = "No processes yet. Use \"Add writer\", \"Add reader\", or \"Show example: next step\".";
+          els.procList.appendChild(empty);
+        } else {
+          state.processes.forEach(function (proc) {
+            var card = document.createElement("div");
+            card.className = "proc-card state-" + proc.state.toLowerCase();
+
+            var top = document.createElement("div");
+            top.className = "proc-top";
+
+            var nameWrap = document.createElement("div");
+            var nameEl = document.createElement("div");
+            nameEl.className = "proc-name";
+            nameEl.textContent = proc.name;
+            var roleEl = document.createElement("div");
+            roleEl.className = "proc-role";
+            roleEl.textContent = "Role: " + (proc.role === "writer" ? "Writer" : "Reader");
+            nameWrap.appendChild(nameEl);
+            nameWrap.appendChild(roleEl);
+
+            var badge = document.createElement("span");
+            badge.className = "state-badge " + proc.state.toLowerCase();
+            badge.textContent = proc.state;
+
+            top.appendChild(nameWrap);
+            top.appendChild(badge);
+            card.appendChild(top);
+
+            if (state.method === "shared_memory" && proc.role === "writer") {
+              var steps = document.createElement("div");
+              steps.className = "steps-strip";
+              var labels = ["Read", "Add", "Save"];
+              labels.forEach(function (lbl, idx) {
+                var chip = document.createElement("span");
+                chip.className = "step-chip";
+                if (proc.temp !== null && idx < proc.step) chip.classList.add("is-done");
+                else if (proc.step === idx && (proc.state === "Running" || proc.state === "Waiting")) chip.classList.add("is-current");
+                chip.textContent = (idx + 1) + ". " + lbl;
+                steps.appendChild(chip);
+              });
+              card.appendChild(steps);
+
+              if (proc.temp !== null) {
+                var detail = document.createElement("div");
+                detail.className = "proc-detail";
+                detail.textContent = "Own copy: " + proc.temp;
+                card.appendChild(detail);
+              }
+            }
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "vlab-btn" + (proc.role === "reader" ? " secondary" : "");
+            btn.textContent = getActionButtonLabel(proc);
+            btn.disabled = proc.state === "Waiting";
+            btn.addEventListener("click", function () {
+              triggerAction(proc.id);
+            });
+            card.appendChild(btn);
+
+            els.procList.appendChild(card);
+          });
+        }
+
+        // Inside views
+        els.viewSharedMemory.hidden = state.method !== "shared_memory";
+        els.viewMessageQueue.hidden = state.method !== "message_queue";
+        els.viewPipe.hidden = state.method !== "pipe";
+
+        if (state.method === "shared_memory") {
+          els.shmActual.textContent = String(state.sharedValue);
+          els.shmExpected.textContent = String(state.expectedValue);
+
+          var mismatch = state.sharedValue !== state.expectedValue;
+          var hasDone = state.expectedValue > 0;
+          els.actualBox.classList.toggle("is-mismatch", mismatch);
+          els.actualBox.classList.toggle("is-match", hasDone && !mismatch);
+
+          els.lockStatusBox.hidden = !state.useLock;
+          if (state.useLock) {
+            if (state.lockOwner) {
+              var holder = findProc(state.lockOwner);
+              els.shmLockText.textContent = "Held by " + (holder ? holder.name : state.lockOwner);
+            } else {
+              els.shmLockText.textContent = "Free";
+            }
+            els.shmHint.textContent = "Lock is ON: only one process can read, add, and save at a time.";
+          } else {
+            els.shmHint.textContent = "Lock is OFF: two writers can overlap their steps and lose an update (race condition).";
+          }
+        } else if (state.method === "message_queue") {
+          els.mqCountText.textContent = state.queue.length + " / " + state.bufferSize + " messages used";
+          els.mqSlots.textContent = "";
+          for (var i = 0; i < state.bufferSize; i += 1) {
+            var box = document.createElement("div");
+            var val = state.queue[i];
+            box.className = "slot-box" + (val ? " is-filled" : "");
+            var idxEl = document.createElement("span");
+            idxEl.className = "slot-index";
+            idxEl.textContent = "Box " + (i + 1);
+            var textEl = document.createElement("span");
+            textEl.className = "slot-text";
+            textEl.textContent = val || "Empty";
+            box.appendChild(idxEl);
+            box.appendChild(textEl);
+            els.mqSlots.appendChild(box);
+          }
+        } else {
+          var cap = getPipeCapacity();
+          els.pipeCountText.textContent = state.pipe.length + " / " + cap + " characters used";
+          els.pipeSlots.textContent = "";
+          for (var j = 0; j < cap; j += 1) {
+            var pbox = document.createElement("div");
+            var ch = state.pipe[j];
+            pbox.className = "slot-box pipe-slot" + (ch ? " is-filled" : "");
+            var pidx = document.createElement("span");
+            pidx.className = "slot-index";
+            pidx.textContent = String(j + 1);
+            var ptext = document.createElement("span");
+            ptext.className = "slot-text";
+            ptext.textContent = ch || "-";
+            pbox.appendChild(pidx);
+            pbox.appendChild(ptext);
+            els.pipeSlots.appendChild(pbox);
+          }
+        }
+
+        // History table
+        els.historyBody.textContent = "";
+        if (state.history.length === 0) {
+          var emptyRow = document.createElement("tr");
+          var emptyCell = document.createElement("td");
+          emptyCell.colSpan = 3;
+          emptyCell.style.color = "#5b6676";
+          emptyCell.textContent = "No steps yet.";
+          emptyRow.appendChild(emptyCell);
+          els.historyBody.appendChild(emptyRow);
+        } else {
+          state.history.forEach(function (entry) {
+            var tr = document.createElement("tr");
+            var tdProc = document.createElement("td");
+            tdProc.textContent = entry.process;
+            var tdWhat = document.createElement("td");
+            tdWhat.textContent = entry.what;
+            var tdState = document.createElement("td");
+            var sb = document.createElement("span");
+            sb.className = "state-badge " + entry.state.toLowerCase();
+            sb.textContent = entry.state;
+            tdState.appendChild(sb);
+            tr.appendChild(tdProc);
+            tr.appendChild(tdWhat);
+            tr.appendChild(tdState);
+            els.historyBody.appendChild(tr);
+          });
+        }
+
+        notifyParentHeight();
+      }
+
+      /* -------------------- Events -------------------- */
+      els.methodCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          var next = card.getAttribute("data-method");
+          if (next !== state.method) {
+            state.method = next;
+            resetSimulation(false);
+          }
+        });
+      });
+
+      els.modeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var next = btn.getAttribute("data-mode");
+          if (next !== state.mode) {
+            state.mode = next;
+            resetSimulation(false);
+          }
+        });
+      });
+
+      els.sizeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var next = Number(btn.getAttribute("data-size"));
+          if (next !== state.bufferSize) {
+            state.bufferSize = next;
+            resetSimulation(false);
+          }
+        });
+      });
+
+      els.useLock.addEventListener("change", function () {
+        state.useLock = els.useLock.checked;
+        resetSimulation(false);
+      });
+
+      els.btnAddWriter.addEventListener("click", function () {
+        addProcess("writer");
+      });
+
+      els.btnAddReader.addEventListener("click", function () {
+        addProcess("reader");
+      });
+
+      els.btnExample.addEventListener("click", runExampleNextStep);
+      els.btnReset.addEventListener("click", function () {
+        resetSimulation(false);
+      });
+
+      window.addEventListener("resize", notifyParentHeight);
+      window.addEventListener("message", function (event) {
+        if (event.data && event.data.type === "ipc-sim-request-height") {
+          lastHeight = 0;
+          notifyParentHeight();
+        }
+      });
+
+      if (window.self !== window.top || window.location.search.indexOf("embed=1") !== -1) {
+        document.body.classList.add("embedded");
+      }
+
+      render();
+
+      if (typeof ResizeObserver === "function") {
+        var root = document.getElementById("simRoot");
+        if (root) {
+          new ResizeObserver(notifyParentHeight).observe(root);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

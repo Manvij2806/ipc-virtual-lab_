@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" width="820" height="260" role="img" aria-label="IPC Storyboard Scenes">
+  <rect width="820" height="260" rx="10" fill="#f8fbfe" stroke="#cfe2ee" stroke-width="1.5"/>
+  <text x="410" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0d4a6b">Scene-by-Scene Storyboard</text>
+
+  <!-- Scene 1 -->
+  <rect x="26" y="48" width="180" height="184" rx="8" fill="#ffffff" stroke="#2c99ce" stroke-width="1.8"/>
+  <rect x="26" y="48" width="180" height="28" rx="6" fill="#2c99ce"/>
+  <text x="116" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#fff">Scene 1: Setup</text>
+  <text x="116" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Select IPC mechanism</text>
+  <text x="116" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Create P1, P2, ...</text>
+  <text x="116" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Set buffer capacity</text>
+  <text x="116" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Click Initialize</text>
+  <rect x="52" y="185" width="128" height="28" rx="5" fill="#e9f5fb" stroke="#b8dcf0"/>
+  <text x="116" y="203" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#0d5f8a">Buffer Ready (0/4)</text>
+
+  <!-- Scene 2 -->
+  <rect x="222" y="48" width="180" height="184" rx="8" fill="#ffffff" stroke="#e67e22" stroke-width="1.8"/>
+  <rect x="222" y="48" width="180" height="28" rx="6" fill="#e67e22"/>
+  <text x="312" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#fff">Scene 2: Race Demo</text>
+  <text x="312" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Mutex OFF → P1 &amp; P2</text>
+  <text x="312" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">read stale value 10</text>
+  <text x="312" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b91c1c">Lost update → 13</text>
+  <text x="312" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#15803d">Mutex ON → 18 (Safe)</text>
+  <rect x="248" y="185" width="128" height="28" rx="5" fill="#fff4e5" stroke="#f59e0b"/>
+  <text x="312" y="203" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#92400e">Compare Outcomes</text>
+
+  <!-- Scene 3 -->
+  <rect x="418" y="48" width="180" height="184" rx="8" fill="#ffffff" stroke="#0d5f8a" stroke-width="1.8"/>
+  <rect x="418" y="48" width="180" height="28" rx="6" fill="#0d5f8a"/>
+  <text x="508" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#fff">Scene 3: Block / Wake</text>
+  <text x="508" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Fill Queue / Pipe</text>
+  <text x="508" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Blocking → Suspended</text>
+  <text x="508" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Non-blocking → EAGAIN</text>
+  <text x="508" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f766e">Read wakes Sender</text>
+  <rect x="444" y="185" width="128" height="28" rx="5" fill="#eafaf0" stroke="#86efac"/>
+  <text x="508" y="203" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#14532d">FIFO Guaranteed</text>
+
+  <!-- Scene 4 -->
+  <rect x="614" y="48" width="180" height="184" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="614" y="48" width="180" height="28" rx="6" fill="#16a34a"/>
+  <text x="704" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#fff">Scene 4: Review</text>
+  <text x="704" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Inspect trace log</text>
+  <text x="704" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Compare mechanisms</text>
+  <text x="704" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Complete Posttest</text>
+  <text x="704" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Answer Assignment</text>
+  <rect x="640" y="185" width="128" height="28" rx="5" fill="#ede9fe" stroke="#c4b5fd"/>
+  <text x="704" y="203" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#5b21b6">Score &amp; Feedback</text>
+</svg>

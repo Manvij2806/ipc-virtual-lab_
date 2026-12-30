@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" width="820" height="250" role="img" aria-label="Message Passing IPC Diagram">
+  <rect width="820" height="250" rx="10" fill="#f8fbfe" stroke="#cfe2ee" stroke-width="1.5"/>
+  <text x="410" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0d4a6b">Message Passing (Message Queue) Model</text>
+
+  <!-- Sender -->
+  <rect x="35" y="70" width="160" height="105" rx="8" fill="#ffffff" stroke="#2c99ce" stroke-width="2"/>
+  <rect x="35" y="70" width="160" height="32" rx="6" fill="#2c99ce"/>
+  <text x="115" y="91" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Sender Process</text>
+  <text x="115" y="130" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#0d4a6b">send(queue, msg)</text>
+  <text x="115" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">Blocks if Full</text>
+
+  <!-- Kernel Message Queue -->
+  <rect x="275" y="60" width="270" height="125" rx="8" fill="#f1f7fc" stroke="#0d5f8a" stroke-width="2"/>
+  <rect x="275" y="60" width="270" height="32" rx="6" fill="#0d5f8a"/>
+  <text x="410" y="81" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Kernel Message Queue (FIFO)</text>
+  <rect x="295" y="108" width="52" height="44" rx="5" fill="#2c99ce"/>
+  <text x="321" y="134" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#ffffff">M1</text>
+  <rect x="355" y="108" width="52" height="44" rx="5" fill="#2c99ce"/>
+  <text x="381" y="134" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#ffffff">M2</text>
+  <rect x="415" y="108" width="52" height="44" rx="5" fill="#7ec2e4"/>
+  <text x="441" y="134" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#0d4a6b">M3</text>
+  <rect x="475" y="108" width="52" height="44" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4,3"/>
+  <text x="501" y="134" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Free</text>
+  <text x="321" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#0d5f8a">FRONT</text>
+  <text x="441" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#0d5f8a">REAR</text>
+
+  <!-- Receiver -->
+  <rect x="625" y="70" width="160" height="105" rx="8" fill="#ffffff" stroke="#2c99ce" stroke-width="2"/>
+  <rect x="625" y="70" width="160" height="32" rx="6" fill="#2c99ce"/>
+  <text x="705" y="91" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Receiver Process</text>
+  <text x="705" y="130" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#0d4a6b">receive(queue)</text>
+  <text x="705" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">Blocks if Empty</text>
+
+  <defs>
+    <marker id="arrowMP" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0d5f8a"/>
+    </marker>
+  </defs>
+  <line x1="198" y1="124" x2="267" y2="124" stroke="#0d5f8a" stroke-width="2.5" marker-end="url(#arrowMP)"/>
+  <text x="233" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0d5f8a">Enqueue</text>
+  <line x1="548" y1="124" x2="617" y2="124" stroke="#0d5f8a" stroke-width="2.5" marker-end="url(#arrowMP)"/>
+  <text x="582" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0d5f8a">Dequeue</text>
+
+  <rect x="175" y="206" width="470" height="28" rx="6" fill="#e8eef4"/>
+  <text x="410" y="224" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">OS Kernel manages message storage, ordering, and synchronization automatically</text>
+</svg>

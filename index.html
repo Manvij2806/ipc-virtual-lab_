@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inter-process Communication (IPC) Mechanisms — Virtual Labs</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='8' fill='%232c99ce'/%3E%3Cpath d='M12 10h16v3h-4v6l6.5 10.5A2 2 0 0 1 28.8 32H11.2a2 2 0 0 1-1.7-3L16 19v-6h-4z' fill='none' stroke='%23ffffff' stroke-width='2.3' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='26' r='2.2' fill='%23ff9e4a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/vlabs.css?v=2">
+</head>
+
+<body>
+  <!-- Official Virtual Labs Phase-3 Header -->
+  <header class="vl-header">
+    <div class="vl-header-inner">
+      <button type="button" class="vl-menu-toggle" id="menuToggle" aria-label="Toggle navigation menu"
+        aria-expanded="true" aria-controls="vlSidebar">
+        <span></span><span></span><span></span>
+      </button>
+
+      <a href="#aim" class="vl-brand" aria-label="Virtual Labs Home">
+        <img class="vl-logo-img" src="./assets/images/vlabs-logo.png"
+          alt="Virtual Labs — An MHRD Govt of India Initiative">
+      </a>
+
+      <div class="vl-header-meta">
+        <div class="vl-stars" id="headerStars" role="group" aria-label="Rate this experiment">
+          <button type="button" class="vl-star-btn" data-star="1" aria-label="Rate 1 star">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+          <button type="button" class="vl-star-btn" data-star="2" aria-label="Rate 2 stars">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+          <button type="button" class="vl-star-btn" data-star="3" aria-label="Rate 3 stars">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+          <button type="button" class="vl-star-btn" data-star="4" aria-label="Rate 4 stars">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+          <button type="button" class="vl-star-btn" data-star="5" aria-label="Rate 5 stars">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="vl-pill-btn" id="openRateModal">Rate Me</button>
+        <button type="button" class="vl-pill-btn" id="openBugModal">Report a Bug</button>
+      </div>
+    </div>
+    <div class="vl-accent-bar" aria-hidden="true"></div>
+  </header>
+
+  <!-- Breadcrumb Bar -->
+  <nav class="vl-breadcrumbs" aria-label="Breadcrumb">
+    <div class="vl-breadcrumbs-inner">
+      <a href="#aim">Computer Science and Engineering</a>
+      <span class="sep" aria-hidden="true">&rsaquo;</span>
+      <a href="#aim">Operating Systems Lab</a>
+      <span class="sep" aria-hidden="true">&rsaquo;</span>
+      <a href="#aim" id="crumbExperiments">Experiments</a>
+    </div>
+  </nav>
+
+  <!-- Main Workspace Layout: Sidebar + Content -->
+  <div class="vl-layout" id="vlLayout">
+    <div class="vl-sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <aside class="vl-sidebar" id="vlSidebar" aria-label="Experiment sections">
+      <ul class="vl-nav-list" id="vlNavList">
+        <li><a href="#aim" class="vl-nav-link is-active" data-section="aim">Aim</a></li>
+        <li><a href="#theory" class="vl-nav-link" data-section="theory">Theory</a></li>
+        <li><a href="#pretest" class="vl-nav-link" data-section="pretest">Pretest</a></li>
+        <li><a href="#procedure" class="vl-nav-link" data-section="procedure">Procedure</a></li>
+        <li><a href="#simulation" class="vl-nav-link" data-section="simulation">Simulation</a></li>
+        <li><a href="#posttest" class="vl-nav-link" data-section="posttest">Posttest</a></li>
+        <li><a href="#references" class="vl-nav-link" data-section="references">References</a></li>
+        <li><a href="#contributors" class="vl-nav-link" data-section="contributors">Contributors</a></li>
+        <li><a href="#feedback" class="vl-nav-link" data-section="feedback">Feedback</a></li>
+      </ul>
+    </aside>
+
+    <main class="vl-main" id="vlMain">
+      <div class="vl-exp-heading">
+        <h1 class="vl-exp-title">Inter-process Communication (IPC) Mechanisms</h1>
+      </div>
+
+      <!-- 1. AIM -->
+      <section class="vl-section is-active" id="section-aim" data-label="Aim">
+        <h2 class="section-heading">Aim</h2>
+        <p>To study shared memory, message passing and pipes using simulated processes.</p>
+        <ul class="vl-aim-bullets">
+          <li>Create processes and observe their states (Ready, Running, Waiting).</li>
+          <li>Compare blocking and non-blocking communication with different buffer sizes.</li>
+          <li>Show race conditions and how a mutex lock prevents them.</li>
+          <li>Compare the three IPC mechanisms.</li>
+        </ul>
+
+        <div class="section-footer-nav">
+          <span></span>
+          <button type="button" class="nav-step-btn" data-goto="theory">Next: Theory &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 2. THEORY -->
+      <section class="vl-section" id="section-theory" data-label="Theory">
+        <h2 class="section-heading">Theory</h2>
+
+        <h3 class="sub-heading">1. Introduction to Processes</h3>
+        <p>A <strong>process</strong> is a program in execution. Each process has its own memory (code, data, heap and
+          stack) and Process Control Block (PCB), maintained by the OS.</p>
+        <ul class="clean-list">
+          <li><strong>Ready:</strong> Waiting for execution.</li>
+          <li><strong>Running:</strong> Currently executing.</li>
+          <li><strong>Blocked:</strong> Waiting for data or resources.</li>
+          <li><strong>Completed:</strong> Execution finished.</li>
+        </ul>
+        <figure class="diagram-fig">
+          <img src="./experiment/images/process-states.svg"
+            alt="Process lifecycle state transition diagram showing Ready, Running, Blocked, and Completed states">
+          <figcaption>Figure 1: Process lifecycle state transitions during IPC operations.</figcaption>
+        </figure>
+
+        <h3 class="sub-heading">2. Introduction to IPC &amp; 3. Need for IPC</h3>
+        <p><strong>Inter-process Communication (IPC)</strong> allows processes to exchange data and coordinate with each
+          other.</p>
+        <ul class="clean-list">
+          <li><strong>Information sharing:</strong> Multiple processes accessing common buffers or data structures.</li>
+          <li><strong>Computation speedup:</strong> Splitting work across cooperating processes on multi-core CPUs.</li>
+          <li><strong>Modularity:</strong> Decomposing complex systems into small, maintainable services.</li>
+          <li><strong>Convenience:</strong> Chaining tools together through pipelines (e.g.,
+            <code>ls | grep txt</code>).
+          </li>
+        </ul>
+
+        <h3 class="sub-heading">3. Shared Memory</h3>
+        <p>In <strong>Shared Memory</strong> allows two or more processes to access a common memory area.
+          It is the <strong>fastest IPC mechanism</strong> because data is directly accessed without frequent kernel
+          involvement.</p>
+        <figure class="diagram-fig">
+          <img src="./experiment/images/ipc-shared-memory.svg"
+            alt="Shared Memory IPC model showing Process P1 and Process P2 attached to a shared memory segment protected by a mutex">
+          <figcaption>Figure 2: Shared Memory communication model with explicit mutex guard.</figcaption>
+        </figure>
+
+        <h3 class="sub-heading">4. Message Passing (Message Queue)</h3>
+        <p>In <strong>Message Passing</strong> Message Passing allows processes to exchange data using
+          <code>send()</code> and <code>receive()</code> operations through a kernel-managed message queue.
+        </p>
+        <figure class="diagram-fig">
+          <img src="./experiment/images/ipc-message-passing.svg"
+            alt="Message Passing IPC model showing Sender Process enqueuing into a kernel FIFO message queue read by Receiver Process">
+          <figcaption>Figure 3: Kernel-managed Message Passing (Message Queue) model.</figcaption>
+        </figure>
+
+        <h3 class="sub-heading">5. Pipes</h3>
+        <p>A <strong>Pipe</strong> creates a unidirectional <strong>First-In, First-Out (FIFO)</strong> communication
+          channel connecting a writer process (<code>fd[1]</code>) to a reader process (<code>fd[0]</code>). Data
+          written to the write end is buffered inside the kernel and consumed strictly in FIFO order when read from the
+          read end.</p>
+        <figure class="diagram-fig">
+          <img src="./experiment/images/ipc-pipe.svg"
+            alt="Pipe IPC model showing Writer Process writing to fd[1], bounded FIFO pipe buffer, and Reader Process reading from fd[0]">
+          <figcaption>Figure 4: Unidirectional FIFO Pipe model linking writer and reader processes.</figcaption>
+        </figure>
+
+        <h3 class="sub-heading">6. Blocking and Non-blocking Communication</h3>
+        <div class="two-col-info">
+          <div class="info-box">
+            <h4>Blocking (Synchronous)</h4>
+            <p>Sender waits if the buffer is full.<br>
+              Receiver waits if the buffer is empty.</p>
+          </div>
+          <div class="info-box">
+            <h4>Non-blocking (Asynchronous)</h4>
+
+            <p>Operation returns immediately if data or space is unavailable. <br>
+              Process does not wait.</p>
+
+          </div>
+        </div>
+
+        <h3 class="sub-heading">7. Process Synchronization </h3>
+        <p> Process Synchronization ensures that multiple processes access shared data safely and avoid conflicts.
+          Mutexes and semaphores are commonly used.</p>
+
+        <h3 class="sub-heading">8. Race Conditions </h3>
+        <p> A race condition occurs when multiple processes access and modify shared data simultaneously, resulting in
+          incorrect values.</p>
+
+
+        <h3 class="sub-heading">9. Buffer Capacity</h3>
+        <p>Every bounded IPC buffer holds at most <em>N</em> slots. At any instant with occupancy <em>k</em> (0 &le;
+          <em>k</em> &le; <em>N</em>), available space is <em>N &minus; k</em>. When <em>k = 0</em>, the buffer is
+          <strong>empty</strong>; when <em>k = N</em>, it is <strong>full</strong>.
+        </p>
+
+        <h3 class="sub-heading">10. Advantages and Disadvantages of IPC</h3>
+        <ul>
+          <li><strong>Advantages:</strong> Data sharing, faster communication, and process coordination.</li>
+          <li><strong>Disadvantages:</strong> Race conditions, synchronization requirements, and kernel overhead.</li>
+        </ul>
+
+        <h3 class="sub-heading">11. Comparison of IPC Mechanisms</h3>
+        <div class="table-wrap">
+          <table class="vl-table">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Shared Memory</th>
+                <th>Message Passing</th>
+                <th>Pipes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Method</td>
+                <td>Memory</td>
+                <td>Queue</td>
+                <td>FIFO</td>
+              </tr>
+              <tr>
+                <td>Speed</td>
+                <td>Fast</td>
+                <td>Moderate</td>
+                <td>Moderate</td>
+              </tr>
+              <tr>
+                <td>Sync</td>
+                <td>Manual</td>
+                <td>OS</td>
+                <td>OS</td>
+              </tr>
+              <tr>
+                <td>Use</td>
+                <td>Databases</td>
+                <td>Events</td>
+                <td>Pipelines</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-footer-nav">
+          <button type="button" class="nav-step-btn is-prev" data-goto="aim">&larr; Previous: Aim</button>
+          <button type="button" class="nav-step-btn" data-goto="pretest">Next: Pretest &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 3. PRETEST -->
+      <section class="vl-section" id="section-pretest" data-label="Pretest">
+        <div id="pretestContainer" class="quiz-container"></div>
+        <div class="section-footer-nav">
+          <button type="button" class="nav-step-btn is-prev" data-goto="theory">&larr; Previous: Theory</button>
+          <button type="button" class="nav-step-btn" data-goto="procedure">Next: Procedure &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 4. PROCEDURE -->
+      <section class="vl-section" id="section-procedure" data-label="Procedure">
+        <h2 class="section-heading">Procedure</h2>
+        <p class="section-intro">Follow these steps in the Simulation tab.</p>
+        <ol class="step-list">
+          <li><strong>Choose a method:</strong> Select Shared Memory, Message Queue or Pipe.</li>
+          <li><strong>Set the options:</strong> Choose Wait (blocking) or Show error (non-blocking). For Message Queue and Pipe, choose a buffer size of 2, 4 or 6 (a pipe holds twice as many characters). For Shared Memory, tick or untick Use a lock (mutex).</li>
+          <li><strong>Add processes:</strong> Use Add writer and Add reader. You can have up to 4 processes.</li>
+          <li><strong>Run Shared Memory:</strong> For each writer, click Read, Add 1 and Save. Alternate between two writers with the lock off, then repeat with the lock on.</li>
+          <li><strong>Run Message Queue:</strong> Click Send message and Receive message. Fill the queue to see what happens when it is full.</li>
+          <li><strong>Run Pipe:</strong> Click Send 3 chars and Read up to 3. Observe the order of the characters.</li>
+          <li><strong>Observe process states:</strong> Watch each process change between Ready, Running and Waiting.</li>
+          <li><strong>Check the results:</strong> See the values or boxes under "See what is inside" and read the History table.</li>
+          <li><strong>Repeat:</strong> Click Start again and try another method or setting.</li>
+          <li><strong>Compare:</strong> Note how the three methods differ in data form, synchronization and buffering, then take the Posttest.</li>
+        </ol>
+        <div class="section-footer-nav">
+          <button type="button" class="nav-step-btn is-prev" data-goto="pretest">&larr; Previous: Pretest</button>
+          <button type="button" class="nav-step-btn" data-goto="simulation">Next: Simulation &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 5. SIMULATION -->
+      <section class="vl-section" id="section-simulation" data-label="Simulation">
+        <div class="sim-section-head">
+          <h2 class="section-heading">Simulation</h2>
+          <a href="./experiment/simulation/index.html" target="_blank" rel="noopener" class="open-standalone-btn">Open
+            Full-Page &nearr;</a>
+        </div>
+        <div class="sim-iframe-wrap">
+          <iframe id="simFrame" src="./experiment/simulation/index.html?embed=1&amp;v=8"
+            title="Interactive IPC Mechanisms Simulator" loading="lazy"></iframe>
+        </div>
+        <div class="section-footer-nav">
+          <button type="button" class="nav-step-btn is-prev" data-goto="procedure">&larr; Previous: Procedure</button>
+          <button type="button" class="nav-step-btn" data-goto="posttest">Next: Posttest &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 6. POSTTEST -->
+      <section class="vl-section" id="section-posttest" data-label="Posttest">
+        <div id="posttestContainer" class="quiz-container"></div>
+        <div class="section-footer-nav">
+          <button type="button" class="nav-step-btn is-prev" data-goto="simulation">&larr; Previous: Simulation</button>
+          <button type="button" class="nav-step-btn" data-goto="references">Next: References &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 7. REFERENCES -->
+      <section class="vl-section" id="section-references" data-label="References">
+        <h2 class="section-heading">References</h2>
+        <ol class="ref-list">
+          <li>Operating System Concepts &ndash; Abraham Silberschatz, Peter Baer Galvin, and Greg Gagne.</li>
+          <li>Modern Operating Systems &ndash; Andrew S. Tanenbaum and Herbert Bos.</li>
+          <li>Operating Systems: Three Easy Pieces &ndash; Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau.</li>
+        </ol>
+        <div class="section-footer-nav">
+          <button type="button" class="nav-step-btn is-prev" data-goto="posttest">&larr; Previous: Posttest</button>
+          <button type="button" class="nav-step-btn" data-goto="contributors">Next: Contributors &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 8. CONTRIBUTORS -->
+      <section class="vl-section" id="section-contributors" data-label="Contributors">
+        <h2 class="section-heading">Contributors</h2>
+
+        <h3 class="sub-heading">Subject Matter Experts</h3>
+        <div class="table-wrap">
+          <table class="vl-table">
+            <thead>
+              <tr>
+                <th>SNo.</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Institute</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Dr. V Prem Prakash</td>
+                <td><a href="mailto:vpremprakash@dei.ac.in">vpremprakash@dei.ac.in</a></td>
+                <td>Dayalbagh Educational Institute</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-heading">Developers</h3>
+        <div class="table-wrap">
+          <table class="vl-table">
+            <thead>
+              <tr>
+                <th>S.No.</th>
+                <th>Name</th>
+                <th>Institute</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Manvi Jain</td>
+                <td>Dayalbagh Educational Institute</td>
+                <td>Developer</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Swarnima Gupta</td>
+                <td>Dayalbagh Educational Institute</td>
+                <td>Developer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-footer-nav">
+          <button type="button" class="nav-step-btn is-prev" data-goto="references">&larr; Previous: References</button>
+          <button type="button" class="nav-step-btn" data-goto="feedback">Next: Feedback &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 9. FEEDBACK -->
+      <section class="vl-section" id="section-feedback" data-label="Feedback">
+        <h2 class="section-heading">Feedback</h2>
+        <div class="feedback-page">
+          <p>Dear User,</p>
+
+          <p>
+            Thank you for using the IPC Mechanisms Virtual Lab. Please take 3 minutes to share your feedback and help us
+            improve the lab experience.
+          </p>
+
+          <button type="button" class="feedback-button" id="open-feedback">
+            Share Your Experience
+          </button>
+
+          <div class="feedback-thanks">
+            <p>Thanks for your time!</p>
+            <strong>The Inter-process Communication (IPC) Mechanisms Team</strong>
+          </div>
+
+          <div id="feedback-container" class="feedback-form-container" hidden>
+            <h3>Share Your Experience</h3>
+
+            <div id="fb-success" class="vlab-form-success" hidden role="status" aria-live="polite"></div>
+
+            <form id="feedback-form" class="vl-feedback-form" novalidate>
+              <div class="vl-form-group">
+                <label for="fb-name">Name <span>*</span></label>
+                <input id="fb-name" name="name" type="text" required placeholder="Enter your full name">
+                <div id="fb-name-err" class="vlab-form-error" hidden></div>
+              </div>
+
+              <div class="vl-form-group">
+                <label for="fb-email">Email (optional)</label>
+                <input id="fb-email" name="email" type="email" placeholder="you@example.edu">
+                <div id="fb-email-err" class="vlab-form-error" hidden></div>
+              </div>
+
+              <div class="vl-form-group">
+                <label for="fb-rating">Overall Rating (1 to 5) <span>*</span></label>
+                <select id="fb-rating" name="rating" required>
+                  <option value="">-- Select a rating --</option>
+                  <option value="5">5 - Excellent</option>
+                  <option value="4">4 - Very Good</option>
+                  <option value="3">3 - Good</option>
+                  <option value="2">2 - Fair</option>
+                  <option value="1">1 - Needs Improvement</option>
+                </select>
+                <div id="fb-rating-err" class="vlab-form-error" hidden></div>
+              </div>
+
+              <div class="vl-form-group">
+                <label for="fb-comments">Comments / Suggestions <span>*</span></label>
+                <textarea id="fb-comments" name="comments" rows="4" required
+                  placeholder="What worked well? What could be improved?"></textarea>
+                <div id="fb-comments-err" class="vlab-form-error" hidden></div>
+              </div>
+
+              <button type="submit" class="vlab-btn" id="fb-submit">
+                Submit Feedback
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button type="button" class="nav-step-btn is-prev" data-goto="contributors">&larr; Previous:
+            Contributors</button>
+          <button type="button" class="nav-step-btn" data-goto="aim">Back to Aim &uarr;</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Official Virtual Labs Style Dark Footer -->
+  <footer class="vl-footer">
+    <div class="vl-footer-inner">
+      <div class="vl-footer-col">
+        <h3>Community Links</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.vlab.co.in/" target="_blank" rel="noopener">Virtual Labs Home</a></li>
+          <li><a href="https://www.vlab.co.in/" target="_blank" rel="noopener">Outreach Portal</a></li>
+          <li><a href="https://www.vlab.co.in/" target="_blank" rel="noopener">FAQ: Virtual Labs</a></li>
+        </ul>
+      </div>
+      <div class="vl-footer-col">
+        <h3>Contact Us</h3>
+        <p>Course: EEM727 Operating System (Problem 3)</p>
+        <p>Contributors: Manvi Jain (2205435), Swarnima Gupta (2104601)</p>
+      </div>
+      <div class="vl-footer-col">
+        <h3>Follow Us</h3>
+        <div class="vl-social-row" aria-label="Follow Us">
+          <a href="https://www.vlab.co.in/" target="_blank" rel="noopener" class="vl-social-btn is-twitter"
+            aria-label="Twitter" title="Twitter">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path fill="currentColor"
+                d="M22 5.9a8.3 8.3 0 0 1-2.4.7 4.1 4.1 0 0 0 1.8-2.3 8.2 8.2 0 0 1-2.6 1 4.1 4.1 0 0 0-7 3.7A11.7 11.7 0 0 1 3.4 4.7a4.1 4.1 0 0 0 1.3 5.5 4 4 0 0 1-1.9-.5v.1a4.1 4.1 0 0 0 3.3 4 4.1 4.1 0 0 1-1.9.1 4.1 4.1 0 0 0 3.8 2.9A8.3 8.3 0 0 1 2 18.4a11.7 11.7 0 0 0 6.3 1.8c7.5 0 11.7-6.3 11.7-11.7v-.5A8.4 8.4 0 0 0 22 5.9z" />
+            </svg>
+          </a>
+          <a href="https://www.vlab.co.in/" target="_blank" rel="noopener" class="vl-social-btn is-facebook"
+            aria-label="Facebook" title="Facebook">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path fill="currentColor"
+                d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.6V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.3H7.6V13h2.7v8h3.2z" />
+            </svg>
+          </a>
+          <a href="https://www.vlab.co.in/" target="_blank" rel="noopener" class="vl-social-btn is-youtube"
+            aria-label="YouTube" title="YouTube">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path fill="currentColor"
+                d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3-5.2 3z" />
+            </svg>
+          </a>
+          <a href="https://www.vlab.co.in/" target="_blank" rel="noopener" class="vl-social-btn is-linkedin"
+            aria-label="LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path fill="currentColor"
+                d="M6.9 8.6v10.5H3.5V8.6h3.4zm.2-3.2c0 1-.8 1.8-1.9 1.8h-.1c-1.1 0-1.8-.8-1.8-1.8s.8-1.8 1.9-1.8 1.9.8 1.9 1.8zm13.4 7.6v6.1h-3.4v-5.7c0-1.4-.5-2.4-1.8-2.4-1 0-1.6.7-1.8 1.3-.1.2-.1.6-.1.9v5.9h-3.4V8.6h3.4v1.5c.5-.7 1.3-1.7 3.1-1.7 2.2 0 4 1.5 4 4.6z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="vl-footer-bottom">
+      <span><a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL 3.0</a> &amp; <a
+          href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">Creative Commons (CC
+          BY-NC-SA 4.0)</a></span>
+    </div>
+  </footer>
+
+  <!-- Rate Me Modal -->
+  <div class="vl-modal-backdrop" id="rateModal" hidden role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
+    <div class="vl-modal">
+      <div class="vl-modal-header">
+        <h3 id="rateModalTitle">Rate This Experiment</h3>
+        <button type="button" class="vl-modal-close" data-close-modal="rateModal"
+          aria-label="Close modal">&times;</button>
+      </div>
+      <form id="rateModalForm" class="vl-modal-body">
+        <p class="vl-modal-desc">How helpful was the <strong>Inter-process Communication (IPC) Mechanisms</strong>
+          experiment?</p>
+        <div class="vl-modal-stars" id="modalStars" role="group" aria-label="Choose star rating">
+          <button type="button" class="vl-star-btn is-lg" data-star="1" aria-label="1 star">
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+          <button type="button" class="vl-star-btn is-lg" data-star="2" aria-label="2 stars">
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+          <button type="button" class="vl-star-btn is-lg" data-star="3" aria-label="3 stars">
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+          <button type="button" class="vl-star-btn is-lg" data-star="4" aria-label="4 stars">
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+          <button type="button" class="vl-star-btn is-lg" data-star="5" aria-label="5 stars">
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" />
+            </svg>
+          </button>
+        </div>
+        <div class="vl-form-group">
+          <label for="rateComment">Optional note</label>
+          <textarea id="rateComment" rows="3" placeholder="Tell us what you think..."></textarea>
+        </div>
+        <div class="vl-modal-footer">
+          <span class="vl-form-status" id="rateModalStatus" role="status"></span>
+          <button type="button" class="vl-btn-ghost" data-close-modal="rateModal">Cancel</button>
+          <button type="submit" class="vl-pill-btn">Submit Rating</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Report a Bug Modal -->
+  <div class="vl-modal-backdrop" id="bugModal" hidden role="dialog" aria-modal="true" aria-labelledby="bugModalTitle">
+    <div class="vl-modal">
+      <div class="vl-modal-header">
+        <h3 id="bugModalTitle">Report a Bug</h3>
+        <button type="button" class="vl-modal-close" data-close-modal="bugModal"
+          aria-label="Close modal">&times;</button>
+      </div>
+      <form id="bugModalForm" class="vl-modal-body">
+        <div class="vl-form-group">
+          <label for="bugSection">Section</label>
+          <select id="bugSection" required>
+            <option value="Simulation">Simulation</option>
+            <option value="Theory">Theory</option>
+            <option value="Pretest">Pretest</option>
+            <option value="Procedure">Procedure</option>
+            <option value="Posttest">Posttest</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="vl-form-group">
+          <label for="bugType">Issue Type</label>
+          <select id="bugType" required>
+            <option value="Simulation Behavior">Incorrect simulation behavior</option>
+            <option value="UI / Layout">UI / layout issue</option>
+            <option value="Content Typo">Content error or typo</option>
+            <option value="Broken Link">Broken link or image</option>
+          </select>
+        </div>
+        <div class="vl-form-group">
+          <label for="bugDesc">Description</label>
+          <textarea id="bugDesc" rows="4" placeholder="Describe what happened and how to reproduce it..."
+            required></textarea>
+        </div>
+        <div class="vl-modal-footer">
+          <span class="vl-form-status" id="bugModalStatus" role="status"></span>
+          <button type="button" class="vl-btn-ghost" data-close-modal="bugModal">Cancel</button>
+          <button type="submit" class="vl-pill-btn">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="vl-toast" id="vlToast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./assets/js/portal.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 140" width="820" height="140" role="img" aria-label="IPC Experiment Pedagogical Workflow">
+  <rect width="820" height="140" rx="10" fill="#f8fbfe" stroke="#cfe2ee" stroke-width="1.5"/>
+  <defs>
+    <marker id="pwArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <polygon points="0 0, 7 3, 0 6" fill="#0d5f8a"/>
+    </marker>
+  </defs>
+  <rect x="24" y="42" width="128" height="56" rx="8" fill="#2c99ce"/>
+  <text x="88" y="66" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#fff">1. Pretest</text>
+  <text x="88" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#e6f4fb">Prior Knowledge</text>
+
+  <line x1="154" y1="70" x2="176" y2="70" stroke="#0d5f8a" stroke-width="2" marker-end="url(#pwArr)"/>
+  <rect x="180" y="42" width="128" height="56" rx="8" fill="#1e78a8"/>
+  <text x="244" y="66" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#fff">2. Theory</text>
+  <text x="244" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#e6f4fb">IPC &amp; Diagrams</text>
+
+  <line x1="310" y1="70" x2="332" y2="70" stroke="#0d5f8a" stroke-width="2" marker-end="url(#pwArr)"/>
+  <rect x="336" y="42" width="142" height="56" rx="8" fill="#ff6600"/>
+  <text x="407" y="66" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#fff">3. Simulation</text>
+  <text x="407" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#fff2e8">Interactive IPC Lab</text>
+
+  <line x1="480" y1="70" x2="502" y2="70" stroke="#0d5f8a" stroke-width="2" marker-end="url(#pwArr)"/>
+  <rect x="506" y="42" width="128" height="56" rx="8" fill="#0d5f8a"/>
+  <text x="570" y="66" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#fff">4. Posttest</text>
+  <text x="570" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#e6f4fb">Verify Learning</text>
+
+  <line x1="636" y1="70" x2="658" y2="70" stroke="#0d5f8a" stroke-width="2" marker-end="url(#pwArr)"/>
+  <rect x="662" y="42" width="134" height="56" rx="8" fill="#16a34a"/>
+  <text x="729" y="66" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#fff">5. Assignment</text>
+  <text x="729" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#dcfce7">Critical Analysis</text>
+</svg>

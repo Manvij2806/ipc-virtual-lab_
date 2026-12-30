@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" width="820" height="260" role="img" aria-label="Shared Memory IPC Diagram">
+  <rect width="820" height="260" rx="10" fill="#f8fbfe" stroke="#cfe2ee" stroke-width="1.5"/>
+  <text x="410" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0d4a6b">Shared Memory Communication Model</text>
+
+  <!-- Process P1 -->
+  <rect x="40" y="65" width="170" height="125" rx="8" fill="#ffffff" stroke="#2c99ce" stroke-width="2"/>
+  <rect x="40" y="65" width="170" height="32" rx="6" fill="#2c99ce"/>
+  <text x="125" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Process P1</text>
+  <text x="125" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">Private Address Space</text>
+  <rect x="65" y="138" width="120" height="32" rx="4" fill="#e8f4fb" stroke="#9bcde8"/>
+  <text x="125" y="158" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#0d4a6b">attach(shm_id)</text>
+
+  <!-- Shared Memory Region -->
+  <rect x="305" y="55" width="210" height="145" rx="8" fill="#fff8ee" stroke="#e67e22" stroke-width="2.2" stroke-dasharray="6,3"/>
+  <rect x="305" y="55" width="210" height="34" rx="6" fill="#e67e22"/>
+  <text x="410" y="77" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Shared Memory Segment</text>
+  <rect x="325" y="102" width="40" height="36" rx="4" fill="#ffffff" stroke="#e67e22"/>
+  <rect x="370" y="102" width="40" height="36" rx="4" fill="#fdebd0" stroke="#e67e22"/>
+  <rect x="415" y="102" width="40" height="36" rx="4" fill="#fdebd0" stroke="#e67e22"/>
+  <rect x="460" y="102" width="40" height="36" rx="4" fill="#ffffff" stroke="#e67e22"/>
+  <text x="345" y="124" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#78350f">[0]</text>
+  <text x="390" y="124" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#78350f">[1]</text>
+  <text x="435" y="124" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#78350f">[2]</text>
+  <text x="480" y="124" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#78350f">[3]</text>
+  <rect x="330" y="152" width="160" height="30" rx="15" fill="#e6f6ec" stroke="#2e8b57"/>
+  <text x="410" y="171" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e6b3d">Mutex / Semaphore Guard</text>
+
+  <!-- Process P2 -->
+  <rect x="610" y="65" width="170" height="125" rx="8" fill="#ffffff" stroke="#2c99ce" stroke-width="2"/>
+  <rect x="610" y="65" width="170" height="32" rx="6" fill="#2c99ce"/>
+  <text x="695" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Process P2</text>
+  <text x="695" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">Private Address Space</text>
+  <rect x="635" y="138" width="120" height="32" rx="4" fill="#e8f4fb" stroke="#9bcde8"/>
+  <text x="695" y="158" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#0d4a6b">attach(shm_id)</text>
+
+  <!-- Arrows -->
+  <defs>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0d5f8a"/>
+    </marker>
+    <marker id="arrowBlueL" markerWidth="10" markerHeight="10" refX="1" refY="3.5" orient="auto">
+      <polygon points="8 0, 0 3.5, 8 7" fill="#0d5f8a"/>
+    </marker>
+  </defs>
+  <line x1="215" y1="128" x2="298" y2="128" stroke="#0d5f8a" stroke-width="2.5" marker-start="url(#arrowBlueL)" marker-end="url(#arrowBlue)"/>
+  <text x="256" y="116" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0d5f8a">Read / Write</text>
+  <line x1="522" y1="128" x2="605" y2="128" stroke="#0d5f8a" stroke-width="2.5" marker-start="url(#arrowBlueL)" marker-end="url(#arrowBlue)"/>
+  <text x="563" y="116" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0d5f8a">Read / Write</text>
+
+  <!-- Kernel note -->
+  <rect x="190" y="216" width="440" height="28" rx="6" fill="#e8eef4"/>
+  <text x="410" y="234" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">Kernel sets up mapping once; subsequent reads/writes happen directly in user memory</text>
+</svg>
