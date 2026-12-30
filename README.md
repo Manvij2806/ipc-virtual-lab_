@@ -1,7 +1,7 @@
 ## Introduction
 
 
-<b>Discipline | <b>Computer Science & Engineering / Electrical Engineering
+<b>Discipline | <b> Electrical Engineering with Computer Science 
 :--|:--|
 <b> Lab | <b> Operating Systems Lab
 <b> Experiment|     <b> Experiment 1: Inter-process Communication (IPC) Mechanisms
