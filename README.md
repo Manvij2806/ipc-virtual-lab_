@@ -89,20 +89,3 @@ cd ipc-virtual-lab
 python -m http.server 8000
 # Open http://localhost:8000/ in your browser
 ```
-Or using the VS Code **Live Server** extension (`Right-click index.html → Open with Live Server`).
-
----
-
-### Deployment Instructions
-
-#### A. GitHub Pages (Direct Static Hosting)
-1. Push the repository to GitHub (e.g., `main` branch).
-2. Navigate to **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Choose branch `main` and folder `/ (root)`, then click **Save**.
-5. Access the live lab at `https://<username>.github.io/<repo-name>/`.
-
-#### B. Official Virtual Labs Phase-3 Build Pipeline
-1. Work on the `dev` branch and merge tested changes into the `testing` branch.
-2. The `.github/workflows/deployment-script.yml` workflow clones `virtual-labs/ph3-lab-mgmt`, runs `npm run build-exp`, validates the experiment descriptor/quizzes, and deploys the compiled output to `gh-pages`.
-3. `experiment/simulation/index.html` is fully self-contained and compatible with the Virtual Labs Phase-3 simulation iframe loader.
