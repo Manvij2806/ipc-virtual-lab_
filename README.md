@@ -13,7 +13,7 @@ This Virtual Lab demonstrates and compares three fundamental Inter-process Commu
 <b>Name of Developer | <b> Manvi Jain
 :--|:--|
 <b> Institute | <b> Dayalbagh Educational Institute (DEI)
-<b> Email id|     <b> manvijain@dei.ac.in (replace with official email if required)
+<b> Email id|     <b> jainmanvi004@gmail.com
 <b> Department |  <b> Electrical Engineering
 
 ### Contributors List
@@ -21,6 +21,7 @@ This Virtual Lab demonstrates and compares three fundamental Inter-process Commu
 SrNo | Name | Faculty or Student | Department| Institute | Email id
 :--|:--|:--|:--|:--|:--|
 1 | Manvi Jain | Developer | Electrical Engineering | Dayalbagh Educational Institute (DEI) | —
+
 
 ---
 
