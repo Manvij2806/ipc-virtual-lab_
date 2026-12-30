@@ -4,7 +4,7 @@
 <b>Experiment: Inter-process Communication (IPC) Mechanisms <a name="top"></a></b>
 </p>
 
-<b>Discipline</b> | Computer Science & Engineering / Electrical Engineering
+<b>Discipline</b> | Electrical Engineering with Computer Science
 :--|:--|
 <b>Lab</b> | Operating Systems Lab
 <b>Experiment</b> | Inter-process Communication (IPC) Mechanisms
